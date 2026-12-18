@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         // Phone and watch apps share one applicationId so the Wear Data Layer connects them.
-        applicationId = "com.tjsmoapp.watchfacemaker"
+        applicationId = "com.tjsmoapp.facemaker"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

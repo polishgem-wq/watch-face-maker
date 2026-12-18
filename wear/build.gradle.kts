@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         // Must match the phone app's applicationId so the Wear Data Layer connects them.
-        applicationId = "com.tjsmoapp.watchfacemaker"
+        applicationId = "com.tjsmoapp.facemaker"
         // Watch Face Push needs Wear OS 6 (API 36), i.e. One UI 8 Watch on the Galaxy Watch5.
         minSdk = 36
         targetSdk = 36
