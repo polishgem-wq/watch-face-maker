@@ -18,10 +18,22 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        create("shared") {
+            storeFile = rootProject.file("signing/app.keystore")
+            storePassword = "watchfacemaker"
+            keyAlias = "watchfacemaker"
+            keyPassword = "watchfacemaker"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
 

@@ -1,5 +1,7 @@
 package com.tjsmoapp.watchfacemaker.ui
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.CircleShape
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.tjsmoapp.watchfacemaker.model.ClockFont
@@ -42,6 +45,10 @@ fun FacePreview(design: FaceDesign, background: ImageBitmap?, modifier: Modifier
         }
     }
 
+    val context = LocalContext.current
+    val typefaces = remember { ClockFont.entries.associateWith { loadTypeface(context, it) } }
+    val complicationTypeface = typefaces.getValue(ClockFont.DEVICE)
+
     Canvas(modifier.aspectRatio(1f).clip(CircleShape)) {
         val scale = size.width / FaceDesign.SIZE
         drawRect(Color(design.backgroundColor))
@@ -56,13 +63,13 @@ fun FacePreview(design: FaceDesign, background: ImageBitmap?, modifier: Modifier
             val col = Color(slot.color ?: design.complicationColor)
             val center = Offset(slot.centerX * scale, slot.centerY * scale)
             drawCircle(col, radius = 48 * scale, center = center, style = Stroke(2 * scale))
-            drawLabel(sampleValue(slot.source.name), center, 24 * scale, col, ClockFont.DEVICE)
+            drawLabel(sampleValue(slot.source.name), center, 24 * scale, col, complicationTypeface)
         }
         if (design.clockType != ClockType.ANALOG) {
             val both = design.clockType == ClockType.BOTH
             val text = "%d:%02d".format(if (now.hour % 12 == 0) 12 else now.hour % 12, now.minute)
             val y = if (both) 313f else 225f
-            drawLabel(text, Offset(size.width / 2, y * scale), (if (both) 44 else 96) * scale, Color(design.clockColor), design.clockFont)
+            drawLabel(text, Offset(size.width / 2, y * scale), (if (both) 44 else 96) * scale, Color(design.clockColor), typefaces.getValue(design.clockFont))
         }
         if (design.clockType != ClockType.DIGITAL) {
             val col = Color(design.clockColor)
@@ -82,18 +89,17 @@ private fun DrawScope.hand(angle: Float, length: Float, width: Float, color: Col
     }
 }
 
-private fun DrawScope.drawLabel(text: String, at: Offset, sizePx: Float, color: Color, font: ClockFont) {
+/** Loads the same font file that goes into the face APK, so the preview matches the watch. */
+fun loadTypeface(context: Context, font: ClockFont): Typeface =
+    font.assetFile?.let { Typeface.createFromAsset(context.assets, "fonts/$it") } ?: Typeface.DEFAULT
+
+private fun DrawScope.drawLabel(text: String, at: Offset, sizePx: Float, color: Color, face: Typeface) {
     val paint = android.graphics.Paint().apply {
         isAntiAlias = true
         textSize = sizePx
         textAlign = android.graphics.Paint.Align.CENTER
         this.color = color.toArgb()
-        typeface = when (font) {
-            ClockFont.DEVICE -> android.graphics.Typeface.DEFAULT
-            ClockFont.CONDENSED -> android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.NORMAL)
-            ClockFont.ROUNDED -> android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            ClockFont.MONO -> android.graphics.Typeface.MONOSPACE
-        }
+        typeface = face
     }
     val baseline = at.y - (paint.descent() + paint.ascent()) / 2
     drawContext.canvas.nativeCanvas.drawText(text, at.x, baseline, paint)

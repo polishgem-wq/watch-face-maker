@@ -11,6 +11,9 @@ playServicesWearable = "20.0.1"
 watchFacePush = "1.0.0"
 wearCompose = "1.6.2"
 junit = "4.13.2"
+apksig = "9.2.1"
+bcpkix = "1.84"
+validatorPush = "1.0.0-alpha10"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -30,6 +33,9 @@ play-services-wearable = { module = "com.google.android.gms:play-services-wearab
 watchface-push = { module = "androidx.wear.watchfacepush:watchfacepush", version.ref = "watchFacePush" }
 wear-compose-material3 = { module = "androidx.wear.compose:compose-material3", version.ref = "wearCompose" }
 wear-compose-foundation = { module = "androidx.wear.compose:compose-foundation", version.ref = "wearCompose" }
+apksig = { module = "com.android.tools.build:apksig", version.ref = "apksig" }
+bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bcpkix" }
+validator-push-android = { module = "com.google.android.wearable.watchface.validator:validator-push-android", version.ref = "validatorPush" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

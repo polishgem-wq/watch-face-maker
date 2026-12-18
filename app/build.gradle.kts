@@ -17,17 +17,32 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        create("shared") {
+            storeFile = rootProject.file("signing/app.keystore")
+            storePassword = "watchfacemaker"
+            keyAlias = "watchfacemaker"
+            keyPassword = "watchfacemaker"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
-            // Signed with the debug key for now so the APK can be sideloaded.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources.excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/DEPENDENCIES")
     }
 
     buildFeatures {
@@ -50,6 +65,11 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.play.services.wearable)
     implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.apksig)
+    implementation(libs.bcpkix)
+    implementation(libs.validator.push.android) {
+        exclude(group = "com.google.guava", module = "listenablefuture")
+    }
 
     testImplementation(libs.junit)
 }

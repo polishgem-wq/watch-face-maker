@@ -49,7 +49,13 @@ import com.tjsmoapp.watchfacemaker.model.ClockType
 import com.tjsmoapp.watchfacemaker.model.ComplicationSource
 import com.tjsmoapp.watchfacemaker.model.FaceDesign
 import java.io.File
+import com.tjsmoapp.watchfacemaker.face.FaceApkBuilder
+import com.tjsmoapp.watchfacemaker.face.FaceValidationException
+import com.tjsmoapp.watchfacemaker.transfer.WatchSender
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 /** Palette offered for clock and complication colors. */
@@ -70,6 +76,7 @@ fun EditorScreen() {
         designJson = Json.encodeToString(FaceDesign.serializer(), change(design))
     }
 
+    var installStatus by remember { mutableStateOf<String?>(null) }
     var background by remember { mutableStateOf<ImageBitmap?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
@@ -138,9 +145,16 @@ fun EditorScreen() {
             }
 
             Button(
-                onClick = { scope.launch { snackbar.showSnackbar("Sending to the watch comes in the next build.") } },
+                enabled = installStatus == null,
+                onClick = {
+                    scope.launch {
+                        val message = installOnWatch(context, design) { installStatus = it }
+                        installStatus = null
+                        snackbar.showSnackbar(message)
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Install on watch") }
+            ) { Text(installStatus ?: "Install on watch") }
         }
     }
 }
@@ -183,6 +197,21 @@ private fun ColorRow(selected: Long, onSelect: (Long) -> Unit) {
         }
     }
 }
+
+/** Builds the face on the phone, sends it to the watch, and returns a message for the user. */
+private suspend fun installOnWatch(context: Context, design: FaceDesign, status: (String) -> Unit): String =
+    try {
+        status("Building face...")
+        val face = withContext(Dispatchers.Default) { FaceApkBuilder(context).build(design) }
+        status("Sending to watch...")
+        WatchSender(context).send(face) ?: "Installed on your watch."
+    } catch (e: FaceValidationException) {
+        e.message ?: "The face didn't pass Google's checks."
+    } catch (e: TimeoutCancellationException) {
+        "The watch didn't answer in time. Open Watch Face Maker on the watch and try again."
+    } catch (e: Exception) {
+        "Couldn't install: ${e.message ?: e.javaClass.simpleName}"
+    }
 
 /** Copies a picked image into the app's own image library and returns the saved file. */
 private fun importImage(context: Context, uri: Uri): File {

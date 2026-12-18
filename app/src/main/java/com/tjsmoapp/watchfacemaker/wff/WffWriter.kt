@@ -102,13 +102,7 @@ object WffWriter {
         appendLine("""    </ComplicationSlot>""")
     }
 
-    // TODO(milestone 2): bundle real font files in the face APK for the non-default fonts.
-    private fun fontFamily(font: ClockFont): String = when (font) {
-        ClockFont.DEVICE -> "SYNC_TO_DEVICE"
-        ClockFont.CONDENSED -> "font_condensed"
-        ClockFont.ROUNDED -> "font_rounded"
-        ClockFont.MONO -> "font_mono"
-    }
+    private fun fontFamily(font: ClockFont): String = font.resourceName ?: "SYNC_TO_DEVICE"
 
     /** WFF colors are #AARRGGBB. */
     fun color(argb: Long): String = "#%08X".format(argb and 0xFFFFFFFFL)

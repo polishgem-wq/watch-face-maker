@@ -13,7 +13,7 @@ Plan: [Watch face designer app plan](https://claude.ai/artifact/988jE1P4XKYAC3zJ
 | Complications 1 to 5 and their color | Done |
 | Import a background image | Done |
 | Watch Face Format XML writer | Done, with unit tests |
-| Package, validate and send the face to the watch | Next |
+| Package, validate and send the face to the watch | Done, needs testing on a real Watch5 |
 | Built-in image packs (elephants, retro cartoons) | Later |
 
 ## Getting the APKs
@@ -44,7 +44,17 @@ The watch can't install an APK by tapping it, so this is done once over Wi-Fi:
    Without a computer, a phone sideload app that supports Wireless debugging can do the same.
 5. Turn Wireless debugging off again when done.
 
+## Using it
+
+1. Open Watch Face Maker on the watch once and tap **Allow switching faces**.
+2. Design a face on the phone and tap **Install on watch**.
+3. The face is built and checked on the phone, sent over Bluetooth, installed and made active.
+   Wear OS 6 lets the app keep one face on the watch, so each install replaces the previous one.
+   If the face doesn't switch automatically, long-press the watch face and pick it.
+
 ## Project layout
 
 - `app/`: phone app (Kotlin, Jetpack Compose). `model/FaceDesign.kt` is the design, `ui/FacePreview.kt` draws it, `wff/WffWriter.kt` turns it into Watch Face Format XML.
-- `wear/`: watch companion app. It will receive faces and install them with the Watch Face Push API.
+- `app/.../face/`: builds the face APK on the phone with [Pack](https://github.com/google/pack) (prebuilt native library from [Androidify](https://github.com/android/androidify), Apache 2.0), signs it, and runs Google's Watch Face Push validator.
+- `app/.../transfer/` and `wear/`: send the APK over the Wear Data Layer and install it with the Watch Face Push API.
+- Fonts in `app/src/main/assets/fonts` are under the SIL Open Font License (see `licenses/`).

@@ -6,13 +6,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class ClockType { ANALOG, DIGITAL, BOTH }
 
-/** Fonts offered for the digital time. WFF maps these to bundled or system fonts. */
+/**
+ * Fonts offered for the clock. Non-default fonts ship in `assets/fonts` and are copied into
+ * each face APK as `res/font/<resourceName>.ttf`.
+ */
 @Serializable
-enum class ClockFont(val label: String) {
-    DEVICE("Watch default"),
-    CONDENSED("Condensed"),
-    ROUNDED("Rounded"),
-    MONO("Monospace"),
+enum class ClockFont(val label: String, val assetFile: String?, val resourceName: String?) {
+    DEVICE("Watch default", null, null),
+    CONDENSED("Condensed", "BebasNeue-Regular.ttf", "font_condensed"),
+    ROUNDED("Rounded", "VarelaRound-Regular.ttf", "font_rounded"),
+    MONO("Monospace", "SpaceMono-Regular.ttf", "font_mono"),
 }
 
 /** Data a complication slot can show, mapped to Wear OS system providers. */
