@@ -18,7 +18,7 @@ Plan: [Watch face designer app plan](https://claude.ai/artifact/988jE1P4XKYAC3zJ
 
 ## Getting the APKs
 
-Every push to `main` builds two APKs on GitHub Actions (Actions tab, latest run, **apks** artifact). Tagged versions (`v0.1.0`, ...) also appear on the Releases page.
+Every push to `main` builds two APKs and publishes them on the [latest release](https://github.com/polishgem-wq/watch-face-maker/releases/latest).
 
 - `watch-face-maker-phone.apk`: the designer app for your phone.
 - `watch-face-maker-watch.apk`: the small companion app for the watch.
