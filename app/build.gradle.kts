@@ -73,3 +73,8 @@ dependencies {
 
     testImplementation(libs.junit)
 }
+
+// Guava already contains ListenableFuture; the stand-alone artifact would duplicate it.
+configurations.configureEach {
+    exclude(group = "com.google.guava", module = "listenablefuture")
+}
